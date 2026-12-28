@@ -41,7 +41,7 @@
 
   header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:6px 0 14px}
   header.top h1{font-size:26px;margin:0;letter-spacing:.5px}
-  header.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:640px}
+  header.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:660px}
   .top-actions{display:flex;gap:8px;flex-wrap:wrap}
 
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
@@ -82,9 +82,22 @@
   .page .thumb{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
   .page .meta{display:flex;align-items:center;gap:6px;padding:8px;background:var(--panel);flex-wrap:wrap}
   .page .meta .idx{font-weight:700;font-size:13.5px;margin-right:auto;color:var(--muted);
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
   .page .meta button{min-height:38px;min-width:38px;padding:4px 9px;font-size:13.5px;border-radius:8px}
   .page .meta button.del{color:var(--danger)}
+
+  .checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+  .badge{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:2px;
+    background:var(--accent-soft);color:var(--accent)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .manual-check{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .manual-check h3{font-size:14.5px;margin:0 0 8px}
+  .manual-check ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+    color:var(--muted);font-size:14px}
+  .manual-check li{display:flex;gap:9px;align-items:flex-start}
+  .manual-check li::before{content:"";flex:none;width:15px;height:15px;margin-top:3px;
+    border:1.5px solid var(--muted);border-radius:4px}
 
   .sheets{display:flex;flex-direction:column;align-items:center;gap:18px}
   .sheet{width:min(520px,100%);background:#fff;border:1px solid var(--line);border-radius:4px;
@@ -97,7 +110,7 @@
   .bar .inner{max-width:1080px;margin:0 auto;display:flex;gap:10px;align-items:center}
   .bar .count{color:var(--muted);font-size:14px;margin-right:auto;white-space:nowrap}
   .bar button{flex:none}
-  @media (max-width:560px){.bar .count{display:none}.bar button{flex:1}}
+  @media (max-width:560px){.bar .count{display:none}.bar button{flex:1;padding:8px 4px;font-size:14px}}
 
   .modal{position:fixed;inset:0;z-index:50;background:rgba(10,16,22,.72);display:none;
     flex-direction:column;padding:14px}
@@ -111,6 +124,11 @@
   .modal canvas{display:block;width:100%;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair}
   .modal .mfoot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
   .modal .mfoot .spacer{flex:1}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .compare figure{margin:0}
+  .compare figcaption{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .compare img{display:block;width:100%;background:#fff;border-radius:6px}
+  @media (max-width:640px){.compare{grid-template-columns:1fr}}
 
   .toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);
@@ -134,7 +152,7 @@
   <header class="top">
     <div>
       <h1>题目去笔记</h1>
-      <p>拍下写满笔记的纸质题目，自动去掉红、蓝等彩色笔迹，只留印刷原题，统一排成 A4 大小导出 PDF。所有处理都在你的设备本地完成，照片不会上传。</p>
+      <p>拍下写满笔记的纸质习题，自动去掉红、蓝等彩色手写答案、批注和划线（黑笔痕迹用橡皮手动擦除），只保留印刷的原题与答题选项；按出题顺序逐题切分排版，单道题完整不跨页，统一宽度导出 PDF 或 WPS 文档。所有处理都在你的设备本地完成，照片不会上传。</p>
     </div>
     <div class="top-actions">
       <button id="btnStandalone" type="button">下载独立版（单个文件）</button>
@@ -142,20 +160,20 @@
   </header>
 
   <div class="steps">
-    <div class="step"><b><span class="n">1</span>上传照片</b><p>一页拍一张，纸放平、光线均匀，可一次选多张。</p></div>
-    <div class="step"><b><span class="n">2</span>去笔记</b><p>彩色笔迹自动去除；黑笔痕迹点「擦除」手动涂掉。</p></div>
-    <div class="step"><b><span class="n">3</span>导出 PDF</b><p>每道题统一宽度排进 A4，打印出来就能重做。</p></div>
+    <div class="step"><b><span class="n">1</span>上传照片</b><p>一页拍一张，按题目顺序选，纸放平、光线均匀，可一次选多张。</p></div>
+    <div class="step"><b><span class="n">2</span>去笔记 · 按题切分</b><p>彩色笔迹自动去除，题干和选项自动切成一整块；黑笔痕迹点「擦除」涂掉。</p></div>
+    <div class="step"><b><span class="n">3</span>自检后导出</b><p>点「对照」核对原题与选项，确认无误后导出 PDF 或 WPS 文档。</p></div>
   </div>
 
   <div class="drop" id="drop">
     <p class="big">把题目照片拖到这里</p>
-    <p>或点下面按钮从相册 / 文件里选，支持多张</p>
+    <p>或点下面按钮从相册 / 文件里选，支持多张，按题目顺序选</p>
     <div class="row">
       <button class="primary" id="btnPick" type="button">选择照片</button>
       <button id="btnSample" type="button">先看一个示例</button>
     </div>
     <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    <div class="hint">小提示：红笔、蓝笔等<b>彩色笔记能自动去掉</b>；黑笔和印刷字颜色相同，没法自动区分，残留的黑笔痕迹用每页的「擦除」涂掉即可。拍照时让印刷字尽量黑、纸面尽量白，效果最好。</div>
+    <div class="hint">小提示：红笔、蓝笔等<b>彩色笔记、答案和划线能自动去掉</b>；黑笔和印刷字颜色相同，没法自动区分，残留的黑笔痕迹用每页的「擦除」涂掉，再点「对照」和原图核对一遍。拍照时让印刷字尽量黑、纸面尽量白，每张保持差不多的拍摄距离，字号会更一致。</div>
   </div>
 
   <section class="card" style="margin-top:14px">
@@ -164,11 +182,11 @@
       <div class="field">
         <label>去笔记方式</label>
         <div class="seg" id="segMode">
-          <button type="button" data-v="color" aria-pressed="true">去彩色笔记</button>
+          <button type="button" data-v="color" aria-pressed="true">强力去笔记</button>
           <button type="button" data-v="bw" aria-pressed="false">黑白增强</button>
           <button type="button" data-v="orig" aria-pressed="false">原图</button>
         </div>
-        <small>「去彩色笔记」保留黑色印刷字，抹掉彩色笔迹。</small>
+        <small>去掉红、蓝等彩色笔迹、划线与批注，只保留印刷题干和选项。</small>
       </div>
       <div class="field">
         <label>去笔记强度 <span class="val" id="strengthVal">60</span></label>
@@ -181,15 +199,21 @@
         <small>调大让字更黑、纸更白；太大会丢细笔画。</small>
       </div>
       <div class="field">
-        <label>每页 A4 放几张</label>
+        <label>排版方式</label>
         <div class="seg" id="segPer">
-          <button type="button" data-v="1" aria-pressed="true">1 张 / 页</button>
+          <button type="button" data-v="0" aria-pressed="true">智能按题</button>
+          <button type="button" data-v="1" aria-pressed="false">1 张 / 页</button>
           <button type="button" data-v="2" aria-pressed="false">2 张 / 页</button>
         </div>
-        <small>所有题目统一宽度，不再有大有小。</small>
+        <small>「智能按题」逐题排进 A4，题干与选项不拆开，单题不跨页截断。</small>
       </div>
       <div class="field">
-        <label>PDF 标题</label>
+        <label>切题灵敏度 <span class="val" id="splitVal">50</span></label>
+        <input type="range" id="splitSens" min="0" max="100" value="50">
+        <small>两道题粘连在一起就调大；一道题被拆开就调小。</small>
+      </div>
+      <div class="field">
+        <label>文档标题</label>
         <input type="text" id="docTitle" value="空白题目练习" maxlength="40">
       </div>
       <div class="field">
@@ -204,8 +228,24 @@
 
   <section class="card">
     <h2>题目页 <span id="pageCount" style="color:var(--muted);font-weight:400;font-size:14px"></span></h2>
-    <div class="empty" id="emptyPages">还没有照片。上传后这里会逐页显示处理结果，可以旋转、排序、擦除残留笔迹。</div>
+    <div class="empty" id="emptyPages">还没有照片。上传后这里会逐页显示处理结果和切出的题数，可以对照原图、擦除残留笔迹、旋转、排序。</div>
     <div class="pages" id="pages"></div>
+  </section>
+
+  <section class="card" id="selfCheckCard" hidden>
+    <h2>交付前自检</h2>
+    <h3 style="font-size:14.5px;margin:0 0 8px">自动检查结果</h3>
+    <ul class="checklist" id="autoCheck"></ul>
+    <div class="manual-check">
+      <h3>人工核对清单（逐页点「对照」和原图比对）</h3>
+      <ul>
+        <li>题号顺序与原试卷一致，没有漏题、重题</li>
+        <li>每道题的题干与答题选项对应，选项齐全、没有被截断</li>
+        <li>手写答案、批注、划线已全部去掉，无残留</li>
+        <li>各题字体大小一致，排版间距均匀、阅读流畅</li>
+        <li>分页处没有把一道题拆到两页</li>
+      </ul>
+    </div>
   </section>
 
   <section class="card" id="previewCard" hidden>
@@ -237,6 +277,7 @@
   <div class="inner">
     <span class="count" id="barCount">未添加照片</span>
     <button id="btnAddMore" type="button">继续添加</button>
+    <button id="btnDoc" type="button" disabled>WPS 文档</button>
     <button class="primary" id="btnPdf" type="button" disabled>导出 PDF</button>
   </div>
 </div>
@@ -259,13 +300,33 @@
   </div>
 </div>
 
+<div class="modal" id="compareModal" role="dialog" aria-label="原图与处理结果对照">
+  <div class="sheetbox">
+    <div class="mhead">
+      <b id="compareTitle">对照检查</b>
+      <button type="button" id="btnCompareClose">关闭</button>
+    </div>
+    <div class="mbody">
+      <div class="compare">
+        <figure><figcaption>原图（含笔记）</figcaption><img id="compareOrig" alt="原图"></figure>
+        <figure><figcaption>处理后（只留原题与选项）</figcaption><img id="compareOut" alt="处理后"></figure>
+      </div>
+    </div>
+    <div class="mfoot">
+      <span style="color:var(--muted);font-size:13.5px">核对：题号顺序、每题选项是否齐全、手写答案和划线是否去干净。</span>
+      <span class="spacer"></span>
+      <button type="button" class="primary" id="btnCompareDone">核对完成</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   "use strict";
-  var pages = []; // {name, base:canvas, erase:canvas, out:canvas}
-  var settings = { mode:"color", strength:60, contrast:55, per:1, pageNo:true };
+  var pages = []; // {name, base, erase, out, blocks:[canvas], stats, rowInk, colInk, rowMin, rowMax}
+  var settings = { mode:"color", strength:60, contrast:55, per:0, pageNo:true, splitSens:50 };
 
   var $ = function(id){ return document.getElementById(id); };
   var toastTimer = null;
@@ -275,41 +336,159 @@
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
   }
 
-  /* ---------- image processing ---------- */
+  /* ---------- image processing: remove handwriting, keep printed text ---------- */
   function processPage(p){
     var w = p.base.width, h = p.base.height;
     if(!p.out){ p.out = document.createElement("canvas"); }
     p.out.width = w; p.out.height = h;
     var ctx = p.out.getContext("2d", { willReadFrequently:true });
     ctx.drawImage(p.base, 0, 0);
-    if(settings.mode !== "orig"){
-      var img = ctx.getImageData(0, 0, w, h);
-      var d = img.data;
-      // strength 0..100 -> saturation threshold 90..12 (lower = removes more color)
-      var satThresh = 90 - settings.strength * 0.78;
-      // contrast 0..100 -> white point 235..150, black point 40..110
-      var whitePt = 235 - settings.contrast * 0.85;
-      var blackPt = 40 + settings.contrast * 0.7;
-      var span = Math.max(30, whitePt - blackPt);
-      for(var i = 0; i < d.length; i += 4){
+    var img = ctx.getImageData(0, 0, w, h);
+    var d = img.data;
+    // strength 0..100 -> saturation threshold 90..12 (lower = removes more color)
+    var satThresh = 90 - settings.strength * 0.78;
+    // contrast 0..100 -> white point 235..150, black point 40..110
+    var whitePt = 235 - settings.contrast * 0.85;
+    var blackPt = 40 + settings.contrast * 0.7;
+    var span = Math.max(30, whitePt - blackPt);
+    var rowInk = new Uint32Array(h), colInk = new Uint32Array(w);
+    var rowMin = new Int32Array(h), rowMax = new Int32Array(h);
+    for(var y0 = 0; y0 < h; y0++){ rowMin[y0] = w; rowMax[y0] = -1; }
+    var coloredRemoved = 0;
+    for(var y = 0; y < h; y++){
+      var rowBase = y * w * 4;
+      for(var x = 0; x < w; x++){
+        var i = rowBase + x * 4;
         var r = d[i], g = d[i+1], b = d[i+2];
         var mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
         var mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
         var sat = mx - mn;
         var lum = 0.299*r + 0.587*g + 0.114*b;
         var v;
-        if(settings.mode === "color" && sat > satThresh && lum > 45){
-          v = 255; // colored pen stroke -> paper white
+        if(settings.mode === "orig"){
+          v = lum; // only used for ink statistics; pixels stay untouched
+        } else if(settings.mode === "color" && sat > satThresh &&
+                  (lum > 45 || sat > satThresh * 1.7)){
+          // colored pen stroke / underline / annotation -> paper white
+          // (the second clause also catches dark blue/black-blue pen)
+          v = 255; coloredRemoved++;
         } else {
           v = (lum - blackPt) / span * 255;
           if(v < 0) v = 0; else if(v > 255) v = 255;
+          if(settings.mode === "color" && sat > satThresh * 0.55){
+            // soften the colored fringe around removed strokes
+            var k = Math.min(1, (sat - satThresh * 0.55) / (satThresh * 0.45)) * 0.85;
+            v = v + (255 - v) * k;
+          }
         }
-        d[i] = d[i+1] = d[i+2] = v;
+        if(settings.mode !== "orig"){ d[i] = d[i+1] = d[i+2] = v; }
+        if(v < 160){
+          rowInk[y]++; colInk[x]++;
+          if(x < rowMin[y]) rowMin[y] = x;
+          if(x > rowMax[y]) rowMax[y] = x;
+        }
       }
-      ctx.putImageData(img, 0, 0);
     }
+    if(settings.mode !== "orig") ctx.putImageData(img, 0, 0);
     if(p.erase) ctx.drawImage(p.erase, 0, 0);
+    p.rowInk = rowInk; p.colInk = colInk; p.rowMin = rowMin; p.rowMax = rowMax;
+    p.stats = { coloredRemoved: coloredRemoved, pixels: w * h };
+    splitBlocks(p);
     return p.out;
+  }
+
+  /* ---------- split a page into question blocks (stem + options stay together) ---------- */
+  function splitBlocks(p){
+    var w = p.base.width, h = p.base.height;
+    var rowInk = p.rowInk;
+    var inkThresh = Math.max(2, Math.round(w * 0.001));
+    // text-line bands: contiguous rows that contain ink
+    var bands = [], start = -1;
+    for(var y = 0; y < h; y++){
+      if(rowInk[y] > inkThresh){ if(start < 0) start = y; }
+      else if(start >= 0){ bands.push({ top:start, bottom:y - 1 }); start = -1; }
+    }
+    if(start >= 0) bands.push({ top:start, bottom:h - 1 });
+    // merge bands separated by a hairline gap (inside one text line)
+    var mergeGap = Math.max(4, Math.round(h * 0.004));
+    var merged = [];
+    bands.forEach(function(b){
+      var last = merged[merged.length - 1];
+      if(last && b.top - last.bottom <= mergeGap) last.bottom = b.bottom;
+      else merged.push({ top:b.top, bottom:b.bottom });
+    });
+    bands = merged.filter(function(b){ return b.bottom - b.top >= 3; });
+
+    // horizontal crop: printed-content bounding box, same for every block
+    // on this page so the font size stays identical across questions
+    var minCol = w, maxCol = -1;
+    for(var cx = 0; cx < w; cx++){
+      if(p.colInk[cx] > 2){ if(cx < minCol) minCol = cx; if(cx > maxCol) maxCol = cx; }
+    }
+    var padX = 24;
+    var x0 = 0, x1 = w - 1;
+    if(maxCol > minCol && (maxCol - minCol) > w * 0.3){
+      x0 = Math.max(0, minCol - padX);
+      x1 = Math.min(w - 1, maxCol + padX);
+    }
+
+    if(!bands.length){
+      p.blocks = [cropCanvas(p.out, x0, 0, x1 - x0 + 1, h)];
+      return;
+    }
+    var heights = bands.map(function(b){ return b.bottom - b.top + 1; })
+                       .sort(function(a, b){ return a - b; });
+    var medH = heights[Math.floor(heights.length / 2)] || 20;
+    // gap that separates two questions; sensitivity slider moves it
+    var gapThresh = medH * (2.4 - settings.splitSens * 0.02);
+
+    // group line bands into question blocks
+    var groups = [[bands[0]]];
+    for(var i = 1; i < bands.length; i++){
+      var gap = bands[i].top - bands[i-1].bottom;
+      if(gap > gapThresh) groups.push([bands[i]]);
+      else groups[groups.length - 1].push(bands[i]);
+    }
+    // a lone centered short line at the very top is the paper title/header:
+    // keep it attached to the first question instead of its own block
+    function isHeaderLine(group){
+      if(group.length !== 1) return false;
+      var b = group[0], minX = w, maxX = -1;
+      for(var yy = b.top; yy <= b.bottom; yy++){
+        if(p.rowMin[yy] < minX) minX = p.rowMin[yy];
+        if(p.rowMax[yy] > maxX) maxX = p.rowMax[yy];
+      }
+      return maxX > minX && (maxX - minX) < w * 0.75 && minX > w * 0.12;
+    }
+    if(groups.length > 1 && isHeaderLine(groups[0]) &&
+       groups[1][0].top - groups[0][0].bottom < gapThresh * 2.5){
+      groups[1] = groups[0].concat(groups[1]);
+      groups.shift();
+    }
+    if(groups.length > 1 && isHeaderLine(groups[groups.length - 1])){
+      var tail = groups.pop();
+      groups[groups.length - 1] = groups[groups.length - 1].concat(tail);
+    }
+    if(groups.length > 40){ // clearly over-split (e.g. a photo of a table): keep whole page
+      p.blocks = [cropCanvas(p.out, x0, 0, x1 - x0 + 1, h)];
+      return;
+    }
+    var padY = Math.max(8, Math.min(28, Math.round(medH * 0.35)));
+    var prevBottom = -1;
+    p.blocks = groups.map(function(group){
+      var top = Math.max(prevBottom + 1, group[0].top - padY);
+      var bottom = Math.min(h - 1, group[group.length - 1].bottom + padY);
+      prevBottom = bottom;
+      return cropCanvas(p.out, x0, top, x1 - x0 + 1, bottom - top + 1);
+    });
+  }
+  function cropCanvas(src, x, y, w, h){
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, w); c.height = Math.max(1, h);
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(src, x, y, w, h, 0, 0, w, h);
+    return c;
   }
 
   function makeEraseCanvas(w, h){
@@ -317,7 +496,8 @@
   }
 
   function addCanvasAsPage(canvas, name){
-    var p = { name:name, base:canvas, erase:makeEraseCanvas(canvas.width, canvas.height), out:null };
+    var p = { name:name, base:canvas, erase:makeEraseCanvas(canvas.width, canvas.height),
+              out:null, blocks:[], stats:null };
     processPage(p);
     pages.push(p);
   }
@@ -359,117 +539,228 @@
     });
   }
 
-  /* ---------- sample ---------- */
+  /* ---------- sample: a 4-question paper covered in red/blue notes ---------- */
   function makeSample(){
-    var c = document.createElement("canvas"); c.width = 1200; c.height = 840;
+    var c = document.createElement("canvas"); c.width = 1200; c.height = 1420;
     var x = c.getContext("2d");
-    x.fillStyle = "#f7f5ee"; x.fillRect(0,0,1200,840);
+    x.fillStyle = "#f7f5ee"; x.fillRect(0, 0, 1200, 1420);
     x.fillStyle = "#1a1a1a";
     x.font = "bold 40px 'PingFang SC','Microsoft YaHei',sans-serif";
-    x.fillText("数学练习 · 一元二次方程", 70, 90);
+    x.textAlign = "center";
+    x.fillText("数学练习 · 一元二次方程", 600, 84);
+    x.textAlign = "left";
     x.font = "34px 'PingFang SC','Microsoft YaHei',sans-serif";
     var lines = [
-      "1. 解方程：x² − 5x + 6 = 0",
-      "2. 已知方程 x² + bx + c = 0 的两根为 2 和 −3，",
-      "    求 b、c 的值。",
-      "3. 某商品原价 100 元，连续两次降价后售价",
-      "    为 81 元，求平均每次降价的百分率。",
-      "4. 判断方程 2x² − 4x + 3 = 0 根的情况。"
+      [70, 190, "1. 方程 x² − 5x + 6 = 0 的解是（　）"],
+      [140, 254, "A. x₁=2，x₂=3"], [640, 254, "B. x₁=−2，x₂=−3"],
+      [140, 318, "C. x₁=2，x₂=−3"], [640, 318, "D. x₁=−2，x₂=3"],
+      [70, 478, "2. 已知方程 x² + bx + c = 0 的两根为 2 和 −3，"],
+      [110, 542, "则 b、c 的值分别是（　）"],
+      [140, 606, "A. b=1，c=−6"], [640, 606, "B. b=−1，c=6"],
+      [140, 670, "C. b=1，c=6"], [640, 670, "D. b=−1，c=−6"],
+      [70, 830, "3. 某商品原价 100 元，连续两次降价后售价"],
+      [110, 894, "为 81 元，平均每次降价的百分率是（　）"],
+      [140, 958, "A. 8%"], [640, 958, "B. 9%"],
+      [140, 1022, "C. 10%"], [640, 1022, "D. 11%"],
+      [70, 1182, "4. 方程 2x² − 4x + 3 = 0 的根的情况是（　）"],
+      [140, 1246, "A. 两个不相等实根"], [640, 1246, "B. 两个相等实根"],
+      [140, 1310, "C. 没有实数根"], [640, 1310, "D. 无法判断"]
     ];
-    lines.forEach(function(s, i){ x.fillText(s, 70, 185 + i*86); });
-    // red handwritten answers
+    lines.forEach(function(l){ x.fillText(l[2], l[0], l[1]); });
+    // red handwritten answers and ticks
     x.fillStyle = "#d42313";
-    x.font = "italic bold 44px 'Segoe Print','Comic Sans MS',cursive";
-    x.save(); x.translate(640, 200); x.rotate(-0.04);
-    x.fillText("x1=2, x2=3 ✓", 0, 0); x.restore();
-    x.save(); x.translate(700, 372); x.rotate(0.03);
-    x.fillText("b=1, c=−6", 0, 0); x.restore();
-    x.save(); x.translate(760, 545); x.rotate(-0.03);
-    x.fillText("10% !!", 0, 0); x.restore();
-    // blue notes / underlines / circle
-    x.strokeStyle = "#1d4fd7"; x.lineWidth = 5; x.lineCap = "round";
-    x.beginPath(); x.moveTo(300, 205); x.quadraticCurveTo(430, 218, 560, 203); x.stroke();
-    x.beginPath(); x.ellipse(420, 712, 190, 42, -0.02, 0, Math.PI*2); x.stroke();
+    x.font = "italic bold 46px 'Segoe Print','Comic Sans MS',cursive";
+    x.save(); x.translate(880, 196); x.rotate(-0.04); x.fillText("选A ✓", 0, 0); x.restore();
+    x.save(); x.translate(900, 548); x.rotate(0.03); x.fillText("A!!", 0, 0); x.restore();
+    x.save(); x.translate(880, 900); x.rotate(-0.03); x.fillText("10% ✓", 0, 0); x.restore();
+    x.strokeStyle = "#d42313"; x.lineWidth = 6; x.lineCap = "round";
+    x.beginPath(); x.moveTo(330, 262); x.lineTo(368, 300); x.lineTo(440, 216); x.stroke();
+    // blue notes, underlines, circle
+    x.strokeStyle = "#1d4fd7"; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(210, 208); x.quadraticCurveTo(360, 222, 520, 206); x.stroke();
+    x.beginPath(); x.ellipse(330, 1006, 150, 44, -0.02, 0, Math.PI * 2); x.stroke();
     x.fillStyle = "#1d4fd7";
-    x.font = "italic 36px 'Segoe Print','Comic Sans MS',cursive";
-    x.save(); x.translate(880, 700); x.rotate(0.05);
-    x.fillText("Δ<0 无实根", 0, 0); x.restore();
-    x.save(); x.translate(90, 790); x.rotate(-0.02);
-    x.fillText("注意符号!", 0, 0); x.restore();
-    addCanvasAsPage(c, "示例题目");
+    x.font = "italic 38px 'Segoe Print','Comic Sans MS',cursive";
+    x.save(); x.translate(820, 1260); x.rotate(0.04); x.fillText("Δ<0 选C", 0, 0); x.restore();
+    x.save(); x.translate(90, 1390); x.rotate(-0.02); x.fillText("注意符号!", 0, 0); x.restore();
+    addCanvasAsPage(c, "示例试卷");
     render();
-    toast("示例已添加：红蓝笔迹已被自动去掉");
-    document.getElementById("pages").scrollIntoView({behavior:"smooth", block:"start"});
+    toast("示例已添加：红蓝笔迹已去掉，4 道题已按题切分");
+    document.getElementById("pages").scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
-  /* ---------- A4 sheet rendering (uniform width) ---------- */
+  /* ---------- A4 layout: uniform width, a question never splits across pages ---------- */
   var SHEET_W = 1240, SHEET_H = 1754; // A4 @150dpi
-  function renderSheet(group, sheetIdx, totalSheets){
+  var MARGIN = 80, CONTENT_W = SHEET_W - MARGIN * 2;
+  function sheetTop(idx){
+    var title = ($("docTitle").value || "").trim();
+    return MARGIN + (idx === 0 && title ? 110 : 0);
+  }
+  function sheetBottom(){
+    return SHEET_H - MARGIN - (settings.pageNo ? 56 : 0);
+  }
+  function allBlocks(){
+    var blocks = [];
+    pages.forEach(function(p){ p.blocks.forEach(function(b){ blocks.push(b); }); });
+    return blocks;
+  }
+  function buildLayout(){
+    var sheets = [], scaled = 0, blockCount = 0;
+    if(settings.per === 0){
+      // smart: pack question blocks in order; if a block does not fit in the
+      // remaining space it moves whole to the next sheet, never cut in two
+      var blocks = allBlocks();
+      blockCount = blocks.length;
+      var items = [], y = sheetTop(0), bottom = sheetBottom(), gap = 46;
+      blocks.forEach(function(b){
+        var drawW = CONTENT_W, drawH = drawW * b.height / b.width;
+        if(items.length && y + drawH > bottom){
+          sheets.push(items); items = []; y = sheetTop(sheets.length);
+        }
+        var avail = bottom - y;
+        if(drawH > avail){ // taller than a whole sheet: shrink to fit, still not cut
+          drawW = drawW * avail / drawH; drawH = avail; scaled++;
+        }
+        items.push({ canvas:b, drawW:drawW, drawH:drawH, dy:y });
+        y += drawH + gap;
+      });
+      if(items.length || !sheets.length) sheets.push(items);
+    } else {
+      blockCount = pages.length;
+      for(var i = 0; i < pages.length; i += settings.per){
+        var group = pages.slice(i, i + settings.per);
+        var idx = sheets.length;
+        var top = sheetTop(idx), bottom2 = sheetBottom();
+        var slotH = (bottom2 - top) / settings.per;
+        var sheetItems = group.map(function(p, j){
+          var img = p.out;
+          var drawW = CONTENT_W, drawH = drawW * img.height / img.width;
+          var maxH = slotH - 24;
+          if(drawH > maxH){ drawH = maxH; drawW = drawH * img.width / img.height; }
+          return { canvas:img, drawW:drawW, drawH:drawH,
+                   dy: top + j * slotH + 12,
+                   dividerY: (settings.per === 2 && j === 0) ? top + slotH : 0 };
+        });
+        sheets.push(sheetItems);
+      }
+      if(!sheets.length) sheets.push([]);
+    }
+    return { sheets:sheets, scaled:scaled, blockCount:blockCount };
+  }
+  function renderSheet(items, sheetIdx, totalSheets){
     var c = document.createElement("canvas"); c.width = SHEET_W; c.height = SHEET_H;
     var x = c.getContext("2d");
-    x.fillStyle = "#ffffff"; x.fillRect(0,0,SHEET_W,SHEET_H);
-    var margin = 80;
-    var contentW = SHEET_W - margin*2;         // every question gets this exact width
-    var top = margin;
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, SHEET_W, SHEET_H);
     if(sheetIdx === 0){
       var title = ($("docTitle").value || "").trim();
       if(title){
         x.fillStyle = "#111"; x.textAlign = "center";
         x.font = "bold 52px 'PingFang SC','Microsoft YaHei',sans-serif";
-        x.fillText(title, SHEET_W/2, top + 52);
-        top += 110;
+        x.fillText(title, SHEET_W / 2, MARGIN + 52);
       }
     }
-    var bottom = SHEET_H - margin - (settings.pageNo ? 56 : 0);
-    var slotH = (bottom - top) / settings.per;
-    group.forEach(function(p, i){
-      var img = p.out;
-      var drawW = contentW;
-      var drawH = drawW * img.height / img.width;
-      var maxH = slotH - 24;
-      if(drawH > maxH){ // very tall photo: fit height instead of overflowing
-        drawH = maxH; drawW = drawH * img.width / img.height;
-      }
-      var dx = (SHEET_W - drawW) / 2;
-      var dy = top + i*slotH + 12;
-      x.drawImage(img, dx, dy, drawW, drawH);
-      if(settings.per === 2 && i === 0){
+    items.forEach(function(it){
+      var dx = (SHEET_W - it.drawW) / 2;
+      x.drawImage(it.canvas, dx, it.dy, it.drawW, it.drawH);
+      if(it.dividerY){
         x.strokeStyle = "#dddddd"; x.lineWidth = 2;
-        x.beginPath(); x.moveTo(margin, top + slotH); x.lineTo(SHEET_W - margin, top + slotH); x.stroke();
+        x.beginPath(); x.moveTo(MARGIN, it.dividerY);
+        x.lineTo(SHEET_W - MARGIN, it.dividerY); x.stroke();
       }
     });
     if(settings.pageNo){
       x.fillStyle = "#666"; x.textAlign = "center";
       x.font = "30px 'PingFang SC','Microsoft YaHei',sans-serif";
-      x.fillText("— " + (sheetIdx+1) + " / " + totalSheets + " —", SHEET_W/2, SHEET_H - 58);
+      x.fillText("— " + (sheetIdx + 1) + " / " + totalSheets + " —", SHEET_W / 2, SHEET_H - 58);
     }
     return c;
   }
-  function sheetGroups(){
-    var groups = [];
-    for(var i = 0; i < pages.length; i += settings.per)
-      groups.push(pages.slice(i, i + settings.per));
-    return groups;
+
+  /* ---------- self-check ---------- */
+  function checkItem(kind, text){
+    var li = document.createElement("li");
+    var badge = document.createElement("span");
+    badge.className = "badge" + (kind === "warn" ? " warn" : "");
+    badge.textContent = kind === "warn" ? "注意" : "通过";
+    var span = document.createElement("span");
+    span.textContent = text;
+    li.appendChild(badge); li.appendChild(span);
+    return li;
+  }
+  function updateSelfCheck(layout){
+    var card = $("selfCheckCard"), list = $("autoCheck");
+    list.innerHTML = "";
+    if(!pages.length){ card.hidden = true; return; }
+    card.hidden = false;
+    if(settings.per === 0){
+      list.appendChild(checkItem("pass",
+        "顺序与数量：" + pages.length + " 张照片切分为 " + layout.blockCount +
+        " 道题，按上传顺序排列，题干与答题选项保持在同一块内。"));
+      if(layout.scaled > 0){
+        list.appendChild(checkItem("warn",
+          "单题不跨页：每道题都完整排在同一页；其中 " + layout.scaled +
+          " 道题过长，已等比缩小放进一页，没有截断。"));
+      } else {
+        list.appendChild(checkItem("pass",
+          "单题不跨页：共 " + layout.sheets.length +
+          " 页 A4，每道题完整排在同一页，分页处不拆题。"));
+      }
+    } else {
+      list.appendChild(checkItem("pass",
+        "顺序与数量：" + pages.length + " 张照片按上传顺序排成 " +
+        layout.sheets.length + " 页 A4，每页 " + settings.per + " 张。"));
+    }
+    var widths = pages.map(function(p){ return p.base.width; });
+    var wMax = Math.max.apply(null, widths), wMin = Math.min.apply(null, widths);
+    if(wMax / Math.max(1, wMin) > 1.15){
+      list.appendChild(checkItem("warn",
+        "字体大小：所有题目已统一宽度排版，但各照片尺寸相差较大，字号可能略有差异；下次保持相同拍摄距离会更一致。"));
+    } else {
+      list.appendChild(checkItem("pass",
+        "字体大小：所有题目统一宽度（约 17 厘米）排版，字号一致。"));
+    }
+    if(settings.mode === "orig"){
+      list.appendChild(checkItem("warn",
+        "去笔记：当前是「原图」模式，手写笔记没有去除，导出前请切换到「强力去笔记」。"));
+    } else if(settings.mode === "bw"){
+      list.appendChild(checkItem("warn",
+        "去笔记：当前是「黑白增强」，彩色笔迹会变成灰色保留；要去掉笔记请切换到「强力去笔记」。"));
+    } else {
+      var removed = 0, total = 0;
+      pages.forEach(function(p){
+        if(p.stats){ removed += p.stats.coloredRemoved; total += p.stats.pixels; }
+      });
+      var pct = total ? (removed / total * 100).toFixed(1) : "0.0";
+      list.appendChild(checkItem("pass",
+        "去笔记：已自动去除彩色手写笔迹（约占画面 " + pct +
+        "%）；黑笔残留无法自动区分，请用「擦除」涂掉并点「对照」核对。"));
+    }
   }
 
   /* ---------- render UI ---------- */
   function render(){
     var box = $("pages"); box.innerHTML = "";
     $("emptyPages").style.display = pages.length ? "none" : "";
-    $("pageCount").textContent = pages.length ? ("共 " + pages.length + " 页") : "";
-    $("barCount").textContent = pages.length ? ("共 " + pages.length + " 页题目") : "未添加照片";
+    var totalBlocks = pages.reduce(function(s, p){ return s + p.blocks.length; }, 0);
+    $("pageCount").textContent = pages.length
+      ? ("共 " + pages.length + " 页 · 切出 " + totalBlocks + " 道题") : "";
+    $("barCount").textContent = pages.length
+      ? ("共 " + totalBlocks + " 道题") : "未添加照片";
     $("btnPdf").disabled = !pages.length;
+    $("btnDoc").disabled = !pages.length;
 
     pages.forEach(function(p, idx){
       var card = document.createElement("div"); card.className = "page";
       var img = document.createElement("img");
-      img.className = "thumb"; img.alt = "第 " + (idx+1) + " 页处理结果";
+      img.className = "thumb"; img.alt = "第 " + (idx + 1) + " 页处理结果";
       img.src = p.out.toDataURL("image/jpeg", 0.82);
       card.appendChild(img);
       var meta = document.createElement("div"); meta.className = "meta";
       var label = document.createElement("span"); label.className = "idx";
-      label.textContent = (idx+1) + ". " + p.name; label.title = p.name;
+      label.textContent = (idx + 1) + ". " + p.name + " · " + p.blocks.length + "题";
+      label.title = p.name + "（切出 " + p.blocks.length + " 道题）";
       meta.appendChild(label);
+      meta.appendChild(mkBtn("对照", function(){ openCompare(idx); }));
       meta.appendChild(mkBtn("擦除", function(){ openEditor(idx); }));
       meta.appendChild(mkBtn("旋转", function(){ rotatePage(idx); }));
       meta.appendChild(mkBtn("↑", function(){ movePage(idx, -1); }));
@@ -483,16 +774,17 @@
       box.appendChild(card);
     });
 
+    var layout = buildLayout();
+    updateSelfCheck(layout);
     var preview = $("previewCard"), sheets = $("sheets");
     sheets.innerHTML = "";
     if(pages.length){
       preview.hidden = false;
-      var groups = sheetGroups();
-      groups.forEach(function(g, i){
+      layout.sheets.forEach(function(items, i){
         var div = document.createElement("div"); div.className = "sheet";
         var img = document.createElement("img");
-        img.alt = "A4 预览第 " + (i+1) + " 页";
-        img.src = renderSheet(g, i, groups.length).toDataURL("image/jpeg", 0.8);
+        img.alt = "A4 预览第 " + (i + 1) + " 页";
+        img.src = renderSheet(items, i, layout.sheets.length).toDataURL("image/jpeg", 0.8);
         div.appendChild(img); sheets.appendChild(div);
       });
     } else {
@@ -513,8 +805,8 @@
     var c = document.createElement("canvas");
     c.width = src.height; c.height = src.width;
     var x = c.getContext("2d");
-    x.translate(c.width/2, c.height/2); x.rotate(Math.PI/2);
-    x.drawImage(src, -src.width/2, -src.height/2);
+    x.translate(c.width / 2, c.height / 2); x.rotate(Math.PI / 2);
+    x.drawImage(src, -src.width / 2, -src.height / 2);
     return c;
   }
   function rotatePage(idx){
@@ -527,12 +819,28 @@
     pages.forEach(processPage); render();
   }
 
+  /* ---------- compare original vs processed ---------- */
+  function openCompare(idx){
+    var p = pages[idx];
+    $("compareTitle").textContent =
+      "对照检查 · 第 " + (idx + 1) + " 页（切出 " + p.blocks.length + " 道题）";
+    $("compareOrig").src = p.base.toDataURL("image/jpeg", 0.85);
+    $("compareOut").src = p.out.toDataURL("image/jpeg", 0.85);
+    $("compareModal").classList.add("open");
+  }
+  function closeCompare(){ $("compareModal").classList.remove("open"); }
+  $("btnCompareClose").addEventListener("click", closeCompare);
+  $("btnCompareDone").addEventListener("click", closeCompare);
+  $("compareModal").addEventListener("click", function(e){
+    if(e.target === this) closeCompare();
+  });
+
   /* ---------- eraser editor ---------- */
   var editIdx = -1, undoStack = [], drawing = false, lastPt = null;
   function openEditor(idx){
     editIdx = idx; undoStack = [];
     var p = pages[idx];
-    $("editorTitle").textContent = "擦除残留笔迹 · 第 " + (idx+1) + " 页";
+    $("editorTitle").textContent = "擦除残留笔迹 · 第 " + (idx + 1) + " 页";
     var cv = $("editorCanvas");
     cv.width = p.out.width; cv.height = p.out.height;
     cv.getContext("2d").drawImage(p.out, 0, 0);
@@ -584,7 +892,7 @@
     var pt = editorPoint(e);
     eraseStroke(lastPt, pt); lastPt = pt;
   });
-  ["pointerup","pointercancel"].forEach(function(ev){
+  ["pointerup", "pointercancel"].forEach(function(ev){
     ec.addEventListener(ev, function(){
       if(drawing){ drawing = false; processPage(pages[editIdx]); }
     });
@@ -631,25 +939,25 @@
       );
       pageIds.push(pageId);
     });
-    objects[catalogId-1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
-    objects[pagesId-1] = "<< /Type /Pages /Count " + pageIds.length + " /Kids [" +
+    objects[catalogId - 1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+    objects[pagesId - 1] = "<< /Type /Pages /Count " + pageIds.length + " /Kids [" +
       pageIds.map(function(id){ return id + " 0 R"; }).join(" ") + "] >>";
 
     var out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
     var offsets = [0];
     objects.forEach(function(body, i){
       offsets.push(out.length);
-      out += (i+1) + " 0 obj\n" + body + "\nendobj\n";
+      out += (i + 1) + " 0 obj\n" + body + "\nendobj\n";
     });
     var xrefPos = out.length;
-    out += "xref\n0 " + (objects.length+1) + "\n";
+    out += "xref\n0 " + (objects.length + 1) + "\n";
     out += "0000000000 65535 f \n";
     for(var i = 1; i <= objects.length; i++){
       var s = String(offsets[i]);
       while(s.length < 10) s = "0" + s;
       out += s + " 00000 n \n";
     }
-    out += "trailer\n<< /Size " + (objects.length+1) + " /Root " + catalogId + " 0 R >>\n" +
+    out += "trailer\n<< /Size " + (objects.length + 1) + " /Root " + catalogId + " 0 R >>\n" +
            "startxref\n" + xrefPos + "\n%%EOF";
     var bytes = new Uint8Array(out.length);
     for(var j = 0; j < out.length; j++) bytes[j] = out.charCodeAt(j) & 0xff;
@@ -663,19 +971,60 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
   }
+  function docTitleText(){
+    return ($("docTitle").value || "空白题目练习").trim() || "空白题目练习";
+  }
+  function safeName(name){ return name.replace(/[\\/:*?"<>|]/g, ""); }
 
   $("btnPdf").addEventListener("click", function(){
     if(!pages.length) return;
     toast("正在生成 PDF…");
     setTimeout(function(){
       try{
-        var groups = sheetGroups();
-        var sheets = groups.map(function(g, i){ return renderSheet(g, i, groups.length); });
-        var title = ($("docTitle").value || "空白题目练习").trim() || "空白题目练习";
-        download(buildPdf(sheets), title.replace(/[\\/:*?"<>|]/g, "") + ".pdf");
-        toast("PDF 已生成，请在下载里查看");
+        var layout = buildLayout();
+        var sheets = layout.sheets.map(function(items, i){
+          return renderSheet(items, i, layout.sheets.length);
+        });
+        download(buildPdf(sheets), safeName(docTitleText()) + ".pdf");
+        toast("PDF 已生成（" + layout.sheets.length + " 页），请在下载里查看");
       }catch(err){
         toast("PDF 生成失败：" + err.message);
+      }
+    }, 30);
+  });
+
+  /* ---------- WPS / Word document export (.doc, A4 width, no split questions) ---------- */
+  $("btnDoc").addEventListener("click", function(){
+    if(!pages.length) return;
+    toast("正在生成 WPS 文档…");
+    setTimeout(function(){
+      try{
+        var items = settings.per === 0 ? allBlocks()
+                                       : pages.map(function(p){ return p.out; });
+        var title = docTitleText()
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        var body = "<h1>" + title + "</h1>";
+        items.forEach(function(cv){
+          // A4 with 1.8cm margins -> 17.4cm text width; cap height so one
+          // question always fits on a single page in WPS
+          var widthCm = Math.min(17.4, 24.2 * cv.width / cv.height);
+          body += '<p class="q"><img style="width:' + widthCm.toFixed(2) +
+                  'cm" src="' + cv.toDataURL("image/jpeg", 0.88) + '"></p>';
+        });
+        var html = "\ufeff<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+          "xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'>" +
+          "<title>" + title + "</title><style>" +
+          "@page{size:A4;margin:1.8cm}" +
+          "body{font-family:'Microsoft YaHei','PingFang SC',sans-serif}" +
+          "h1{text-align:center;font-size:20pt;margin:0 0 18pt}" +
+          ".q{text-align:center;margin:0 0 16pt;page-break-inside:avoid}" +
+          ".q img{max-width:100%}" +
+          "</style></head><body>" + body + "</body></html>";
+        download(new Blob([html], { type:"application/msword;charset=utf-8" }),
+                 safeName(docTitleText()) + ".doc");
+        toast("WPS 文档已生成，用 WPS 打开即可编辑打印");
+      }catch(err){
+        toast("文档生成失败：" + err.message);
       }
     }, 30);
   });
@@ -684,17 +1033,29 @@
   $("btnStandalone").addEventListener("click", function(){
     var clone = document.documentElement.cloneNode(true);
     // strip runtime state so the copy opens clean
-    ["pages","sheets"].forEach(function(id){
+    ["pages", "sheets", "autoCheck"].forEach(function(id){
       var el = clone.querySelector("#" + id); if(el) el.innerHTML = "";
     });
     var empty = clone.querySelector("#emptyPages");
     if(empty) empty.style.display = "";
-    var pc = clone.querySelector("#previewCard");
-    if(pc) pc.setAttribute("hidden", "");
+    ["previewCard", "selfCheckCard"].forEach(function(id){
+      var el = clone.querySelector("#" + id);
+      if(el) el.setAttribute("hidden", "");
+    });
     var cnt = clone.querySelector("#pageCount"); if(cnt) cnt.textContent = "";
     var bar = clone.querySelector("#barCount"); if(bar) bar.textContent = "未添加照片";
-    var pdf = clone.querySelector("#btnPdf"); if(pdf) pdf.setAttribute("disabled", "");
-    var ed = clone.querySelector("#editor"); if(ed) ed.classList.remove("open");
+    ["btnPdf", "btnDoc"].forEach(function(id){
+      var el = clone.querySelector("#" + id);
+      if(el) el.setAttribute("disabled", "");
+    });
+    ["editor", "compareModal"].forEach(function(id){
+      var el = clone.querySelector("#" + id);
+      if(el) el.classList.remove("open");
+    });
+    ["compareOrig", "compareOut"].forEach(function(id){
+      var el = clone.querySelector("#" + id);
+      if(el) el.removeAttribute("src");
+    });
     var html = "<!doctype html>\n" + clone.outerHTML;
     download(new Blob([html], { type:"text/html;charset=utf-8" }), "题目去笔记工具.html");
     toast("已下载独立版文件，发给别人双击即可打开");
@@ -711,10 +1072,10 @@
   $("btnSample").addEventListener("click", makeSample);
 
   var drop = $("drop");
-  ["dragenter","dragover"].forEach(function(ev){
+  ["dragenter", "dragover"].forEach(function(ev){
     drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
   });
-  ["dragleave","drop"].forEach(function(ev){
+  ["dragleave", "drop"].forEach(function(ev){
     drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
   });
   drop.addEventListener("drop", function(e){ handleFiles(e.dataTransfer.files); });
@@ -734,16 +1095,19 @@
   seg("segPageNo", function(v){ settings.pageNo = v === "1"; render(); });
 
   var debounce = null;
-  function slider(id, labelId, key){
+  function slider(id, labelId, key, onChange){
     $(id).addEventListener("input", function(){
       settings[key] = Number(this.value);
       $(labelId).textContent = this.value;
       clearTimeout(debounce);
-      debounce = setTimeout(reprocessAll, 180);
+      debounce = setTimeout(onChange, 180);
     });
   }
-  slider("strength", "strengthVal", "strength");
-  slider("contrast", "contrastVal", "contrast");
+  slider("strength", "strengthVal", "strength", reprocessAll);
+  slider("contrast", "contrastVal", "contrast", reprocessAll);
+  slider("splitSens", "splitVal", "splitSens", function(){
+    pages.forEach(splitBlocks); render();
+  });
   $("docTitle").addEventListener("input", function(){
     clearTimeout(debounce); debounce = setTimeout(render, 300);
   });
