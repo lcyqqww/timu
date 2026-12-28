@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>题目去笔记 · 独立版</title>
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --ink:#17202a; --muted:#5d6b7a;
+    --line:#d8dfe7; --accent:#0f6e63; --accent-ink:#ffffff;
+    --accent-soft:#e2f1ee; --warn:#9a5b00; --warn-bg:#fdf3e0;
+    --danger:#b3261e; --shadow:0 1px 3px rgba(20,35,50,.10),0 8px 24px rgba(20,35,50,.07);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10151b; --panel:#1a212b; --ink:#e8edf2; --muted:#9fb0c0;
+      --line:#2c3745; --accent:#2fbfa9; --accent-ink:#06231e;
+      --accent-soft:#17332e; --warn:#f2c078; --warn-bg:#33270f;
+      --danger:#f28b82; --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55;
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{min-height:42px;cursor:pointer;border:1px solid var(--line);background:var(--panel);
+    border-radius:10px;padding:8px 14px;font-size:15px}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 8px}
+
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:6px 0 14px}
+  header.top h1{font-size:26px;margin:0;letter-spacing:.5px}
+  header.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:640px}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  .step b{display:flex;align-items:center;gap:8px;font-size:15px}
+  .step .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:700;flex:none}
+  .step p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  @media (max-width:640px){.steps{grid-template-columns:1fr}.step p{display:none}.step{padding:10px 14px}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:16px;margin-bottom:14px}
+  .card h2{font-size:17px;margin:0 0 12px}
+
+  .drop{border:2px dashed var(--line);border-radius:var(--radius);padding:30px 16px;text-align:center;
+    background:var(--panel);transition:border-color .15s,background .15s}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .big{font-size:18px;font-weight:700;margin:0 0 4px}
+  .drop p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .hint{margin-top:12px;background:var(--warn-bg);color:var(--warn);border-radius:10px;
+    padding:10px 12px;font-size:13.5px;text-align:left}
+
+  .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 22px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;border:0;border-radius:0;background:transparent;min-height:42px;padding:6px 4px;font-size:14px}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+  .field input[type="text"]{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;
+    padding:8px 12px;background:var(--panel);font-size:15px}
+  .field input[type="range"]{width:100%;min-height:42px;accent-color:var(--accent)}
+  .field .val{font-weight:400;color:var(--ink)}
+  .field small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14.5px}
+  .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .page{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .page .thumb{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
+  .page .meta{display:flex;align-items:center;gap:6px;padding:8px;background:var(--panel);flex-wrap:wrap}
+  .page .meta .idx{font-weight:700;font-size:13.5px;margin-right:auto;color:var(--muted);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+  .page .meta button{min-height:38px;min-width:38px;padding:4px 9px;font-size:13.5px;border-radius:8px}
+  .page .meta button.del{color:var(--danger)}
+
+  .sheets{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .sheet{width:min(520px,100%);background:#fff;border:1px solid var(--line);border-radius:4px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .sheet img{display:block;width:100%}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);
+    border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bar .inner{max-width:1080px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .bar .count{color:var(--muted);font-size:14px;margin-right:auto;white-space:nowrap}
+  .bar button{flex:none}
+  @media (max-width:560px){.bar .count{display:none}.bar button{flex:1}}
+
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(10,16,22,.72);display:none;
+    flex-direction:column;padding:14px}
+  .modal.open{display:flex}
+  .modal .sheetbox{background:var(--panel);border-radius:var(--radius);margin:auto;width:min(860px,100%);
+    max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+  .modal .mhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .modal .mhead b{margin-right:auto}
+  .modal .mhead input[type="range"]{width:130px;min-height:42px;accent-color:var(--accent)}
+  .modal .mbody{overflow:auto;padding:12px;background:#8882}
+  .modal canvas{display:block;width:100%;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair}
+  .modal .mfoot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .modal .mfoot .spacer{flex:1}
+
+  .toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);
+    padding:10px 18px;border-radius:999px;font-size:14.5px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 4px}
+  details.deploy summary{cursor:pointer;font-weight:700;font-size:16px;min-height:42px;
+    display:flex;align-items:center}
+  details.deploy ol{margin:8px 0;padding-left:22px}
+  details.deploy li{margin:6px 0}
+  details.deploy code{background:var(--accent-soft);border-radius:6px;padding:1px 7px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+  details.deploy p{color:var(--muted);font-size:14px;margin:8px 0 0}
+  details.deploy a{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>题目去笔记</h1>
+      <p>拍下写满笔记的纸质题目，自动去掉红、蓝等彩色笔迹，只留印刷原题，统一排成 A4 大小导出 PDF。所有处理都在你的设备本地完成，照片不会上传。</p>
+    </div>
+    <div class="top-actions">
+      <button id="btnStandalone" type="button">下载独立版（单个文件）</button>
+    </div>
+  </header>
+
+  <div class="steps">
+    <div class="step"><b><span class="n">1</span>上传照片</b><p>一页拍一张，纸放平、光线均匀，可一次选多张。</p></div>
+    <div class="step"><b><span class="n">2</span>去笔记</b><p>彩色笔迹自动去除；黑笔痕迹点「擦除」手动涂掉。</p></div>
+    <div class="step"><b><span class="n">3</span>导出 PDF</b><p>每道题统一宽度排进 A4，打印出来就能重做。</p></div>
+  </div>
+
+  <div class="drop" id="drop">
+    <p class="big">把题目照片拖到这里</p>
+    <p>或点下面按钮从相册 / 文件里选，支持多张</p>
+    <div class="row">
+      <button class="primary" id="btnPick" type="button">选择照片</button>
+      <button id="btnSample" type="button">先看一个示例</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <div class="hint">小提示：红笔、蓝笔等<b>彩色笔记能自动去掉</b>；黑笔和印刷字颜色相同，没法自动区分，残留的黑笔痕迹用每页的「擦除」涂掉即可。拍照时让印刷字尽量黑、纸面尽量白，效果最好。</div>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>处理与排版设置</h2>
+    <div class="settings">
+      <div class="field">
+        <label>去笔记方式</label>
+        <div class="seg" id="segMode">
+          <button type="button" data-v="color" aria-pressed="true">去彩色笔记</button>
+          <button type="button" data-v="bw" aria-pressed="false">黑白增强</button>
+          <button type="button" data-v="orig" aria-pressed="false">原图</button>
+        </div>
+        <small>「去彩色笔记」保留黑色印刷字，抹掉彩色笔迹。</small>
+      </div>
+      <div class="field">
+        <label>去笔记强度 <span class="val" id="strengthVal">60</span></label>
+        <input type="range" id="strength" min="0" max="100" value="60">
+        <small>彩色痕迹没去干净就调大；印刷字变淡就调小。</small>
+      </div>
+      <div class="field">
+        <label>印刷字清晰度 <span class="val" id="contrastVal">55</span></label>
+        <input type="range" id="contrast" min="0" max="100" value="55">
+        <small>调大让字更黑、纸更白；太大会丢细笔画。</small>
+      </div>
+      <div class="field">
+        <label>每页 A4 放几张</label>
+        <div class="seg" id="segPer">
+          <button type="button" data-v="1" aria-pressed="true">1 张 / 页</button>
+          <button type="button" data-v="2" aria-pressed="false">2 张 / 页</button>
+        </div>
+        <small>所有题目统一宽度，不再有大有小。</small>
+      </div>
+      <div class="field">
+        <label>PDF 标题</label>
+        <input type="text" id="docTitle" value="空白题目练习" maxlength="40">
+      </div>
+      <div class="field">
+        <label>页码</label>
+        <div class="seg" id="segPageNo">
+          <button type="button" data-v="1" aria-pressed="true">显示页码</button>
+          <button type="button" data-v="0" aria-pressed="false">不显示</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>题目页 <span id="pageCount" style="color:var(--muted);font-weight:400;font-size:14px"></span></h2>
+    <div class="empty" id="emptyPages">还没有照片。上传后这里会逐页显示处理结果，可以旋转、排序、擦除残留笔迹。</div>
+    <div class="pages" id="pages"></div>
+  </section>
+
+  <section class="card" id="previewCard" hidden>
+    <h2>A4 预览（导出效果）</h2>
+    <div class="sheets" id="sheets"></div>
+  </section>
+
+  <section class="card">
+    <details class="deploy">
+      <summary>怎么变成自己的独立链接（脱离 Muse、免费）</summary>
+      <p>这个工具本身就是一个单独的网页文件，不依赖任何账号和服务器。两种分享方式：</p>
+      <p><b>方式一：直接发文件。</b>点右上角「下载独立版」，把下载到的文件通过微信、QQ 等发给别人，对方用浏览器打开就能用，不用联网。</p>
+      <p><b>方式二：变成一个网址链接（GitHub Pages，免费）。</b></p>
+      <ol>
+        <li>点右上角「下载独立版」，把下载的文件改名为 <code>index.html</code>。</li>
+        <li>注册 / 登录 <a href="https://github.com" target="_blank" rel="noopener">github.com</a>，点右上角 <code>+</code> → <code>New repository</code>，随便起个名字（如 <code>ti-mu</code>），选 <code>Public</code>，创建仓库。</li>
+        <li>在仓库页面点 <code>Add file</code> → <code>Upload files</code>，把 <code>index.html</code> 拖进去，点 <code>Commit changes</code>。</li>
+        <li>进入仓库的 <code>Settings</code> → 左侧 <code>Pages</code>，在 <code>Branch</code> 处选 <code>main</code>，点 <code>Save</code>。</li>
+        <li>等一两分钟刷新该页面，会出现你的专属链接，形如 <code>https://你的用户名.github.io/ti-mu/</code>。把这个链接发给任何人，打开就能用，和 Muse 无关。</li>
+      </ol>
+      <p>不想注册 GitHub 的话，也可以把 <code>index.html</code> 拖到 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a>，同样能立刻得到一个公开链接。</p>
+    </details>
+  </section>
+
+  <footer>照片只在你的设备本地处理，不会上传到任何服务器。</footer>
+</div>
+
+<div class="bar">
+  <div class="inner">
+    <span class="count" id="barCount">未添加照片</span>
+    <button id="btnAddMore" type="button">继续添加</button>
+    <button class="primary" id="btnPdf" type="button" disabled>导出 PDF</button>
+  </div>
+</div>
+
+<div class="modal" id="editor" role="dialog" aria-label="擦除笔迹">
+  <div class="sheetbox">
+    <div class="mhead">
+      <b id="editorTitle">擦除残留笔迹</b>
+      <label style="font-size:14px;color:var(--muted)">橡皮大小</label>
+      <input type="range" id="brush" min="8" max="90" value="36">
+      <button type="button" id="btnUndo">撤销一笔</button>
+    </div>
+    <div class="mbody"><canvas id="editorCanvas"></canvas></div>
+    <div class="mfoot">
+      <span style="color:var(--muted);font-size:13.5px">用手指或鼠标在笔迹上涂抹即可擦掉。</span>
+      <span class="spacer"></span>
+      <button type="button" id="btnClearErase">清除全部擦除</button>
+      <button type="button" class="primary" id="btnEditorDone">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var pages = []; // {name, base:canvas, erase:canvas, out:canvas}
+  var settings = { mode:"color", strength:60, contrast:55, per:1, pageNo:true };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- image processing ---------- */
+  function processPage(p){
+    var w = p.base.width, h = p.base.height;
+    if(!p.out){ p.out = document.createElement("canvas"); }
+    p.out.width = w; p.out.height = h;
+    var ctx = p.out.getContext("2d", { willReadFrequently:true });
+    ctx.drawImage(p.base, 0, 0);
+    if(settings.mode !== "orig"){
+      var img = ctx.getImageData(0, 0, w, h);
+      var d = img.data;
+      // strength 0..100 -> saturation threshold 90..12 (lower = removes more color)
+      var satThresh = 90 - settings.strength * 0.78;
+      // contrast 0..100 -> white point 235..150, black point 40..110
+      var whitePt = 235 - settings.contrast * 0.85;
+      var blackPt = 40 + settings.contrast * 0.7;
+      var span = Math.max(30, whitePt - blackPt);
+      for(var i = 0; i < d.length; i += 4){
+        var r = d[i], g = d[i+1], b = d[i+2];
+        var mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        var mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        var sat = mx - mn;
+        var lum = 0.299*r + 0.587*g + 0.114*b;
+        var v;
+        if(settings.mode === "color" && sat > satThresh && lum > 45){
+          v = 255; // colored pen stroke -> paper white
+        } else {
+          v = (lum - blackPt) / span * 255;
+          if(v < 0) v = 0; else if(v > 255) v = 255;
+        }
+        d[i] = d[i+1] = d[i+2] = v;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    if(p.erase) ctx.drawImage(p.erase, 0, 0);
+    return p.out;
+  }
+
+  function makeEraseCanvas(w, h){
+    var c = document.createElement("canvas"); c.width = w; c.height = h; return c;
+  }
+
+  function addCanvasAsPage(canvas, name){
+    var p = { name:name, base:canvas, erase:makeEraseCanvas(canvas.width, canvas.height), out:null };
+    processPage(p);
+    pages.push(p);
+  }
+
+  function loadFile(file){
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var maxDim = 1600;
+        var scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        addCanvasAsPage(c, file.name.replace(/\.[^.]+$/, ""));
+        resolve(true);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(false); };
+      img.src = url;
+    });
+  }
+
+  function handleFiles(fileList){
+    var files = Array.prototype.filter.call(fileList, function(f){
+      return /^image\//.test(f.type);
+    });
+    if(!files.length){ toast("请选择图片文件"); return; }
+    toast("正在处理 " + files.length + " 张照片…");
+    var chain = Promise.resolve(), ok = 0;
+    files.forEach(function(f){
+      chain = chain.then(function(){ return loadFile(f); })
+        .then(function(r){ if(r) ok++; });
+    });
+    chain.then(function(){
+      render();
+      toast(ok ? ("已添加 " + ok + " 页，可在下方检查效果") : "照片读取失败，请换一张试试");
+    });
+  }
+
+  /* ---------- sample ---------- */
+  function makeSample(){
+    var c = document.createElement("canvas"); c.width = 1200; c.height = 840;
+    var x = c.getContext("2d");
+    x.fillStyle = "#f7f5ee"; x.fillRect(0,0,1200,840);
+    x.fillStyle = "#1a1a1a";
+    x.font = "bold 40px 'PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillText("数学练习 · 一元二次方程", 70, 90);
+    x.font = "34px 'PingFang SC','Microsoft YaHei',sans-serif";
+    var lines = [
+      "1. 解方程：x² − 5x + 6 = 0",
+      "2. 已知方程 x² + bx + c = 0 的两根为 2 和 −3，",
+      "    求 b、c 的值。",
+      "3. 某商品原价 100 元，连续两次降价后售价",
+      "    为 81 元，求平均每次降价的百分率。",
+      "4. 判断方程 2x² − 4x + 3 = 0 根的情况。"
+    ];
+    lines.forEach(function(s, i){ x.fillText(s, 70, 185 + i*86); });
+    // red handwritten answers
+    x.fillStyle = "#d42313";
+    x.font = "italic bold 44px 'Segoe Print','Comic Sans MS',cursive";
+    x.save(); x.translate(640, 200); x.rotate(-0.04);
+    x.fillText("x1=2, x2=3 ✓", 0, 0); x.restore();
+    x.save(); x.translate(700, 372); x.rotate(0.03);
+    x.fillText("b=1, c=−6", 0, 0); x.restore();
+    x.save(); x.translate(760, 545); x.rotate(-0.03);
+    x.fillText("10% !!", 0, 0); x.restore();
+    // blue notes / underlines / circle
+    x.strokeStyle = "#1d4fd7"; x.lineWidth = 5; x.lineCap = "round";
+    x.beginPath(); x.moveTo(300, 205); x.quadraticCurveTo(430, 218, 560, 203); x.stroke();
+    x.beginPath(); x.ellipse(420, 712, 190, 42, -0.02, 0, Math.PI*2); x.stroke();
+    x.fillStyle = "#1d4fd7";
+    x.font = "italic 36px 'Segoe Print','Comic Sans MS',cursive";
+    x.save(); x.translate(880, 700); x.rotate(0.05);
+    x.fillText("Δ<0 无实根", 0, 0); x.restore();
+    x.save(); x.translate(90, 790); x.rotate(-0.02);
+    x.fillText("注意符号!", 0, 0); x.restore();
+    addCanvasAsPage(c, "示例题目");
+    render();
+    toast("示例已添加：红蓝笔迹已被自动去掉");
+    document.getElementById("pages").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  /* ---------- A4 sheet rendering (uniform width) ---------- */
+  var SHEET_W = 1240, SHEET_H = 1754; // A4 @150dpi
+  function renderSheet(group, sheetIdx, totalSheets){
+    var c = document.createElement("canvas"); c.width = SHEET_W; c.height = SHEET_H;
+    var x = c.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0,0,SHEET_W,SHEET_H);
+    var margin = 80;
+    var contentW = SHEET_W - margin*2;         // every question gets this exact width
+    var top = margin;
+    if(sheetIdx === 0){
+      var title = ($("docTitle").value || "").trim();
+      if(title){
+        x.fillStyle = "#111"; x.textAlign = "center";
+        x.font = "bold 52px 'PingFang SC','Microsoft YaHei',sans-serif";
+        x.fillText(title, SHEET_W/2, top + 52);
+        top += 110;
+      }
+    }
+    var bottom = SHEET_H - margin - (settings.pageNo ? 56 : 0);
+    var slotH = (bottom - top) / settings.per;
+    group.forEach(function(p, i){
+      var img = p.out;
+      var drawW = contentW;
+      var drawH = drawW * img.height / img.width;
+      var maxH = slotH - 24;
+      if(drawH > maxH){ // very tall photo: fit height instead of overflowing
+        drawH = maxH; drawW = drawH * img.width / img.height;
+      }
+      var dx = (SHEET_W - drawW) / 2;
+      var dy = top + i*slotH + 12;
+      x.drawImage(img, dx, dy, drawW, drawH);
+      if(settings.per === 2 && i === 0){
+        x.strokeStyle = "#dddddd"; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(margin, top + slotH); x.lineTo(SHEET_W - margin, top + slotH); x.stroke();
+      }
+    });
+    if(settings.pageNo){
+      x.fillStyle = "#666"; x.textAlign = "center";
+      x.font = "30px 'PingFang SC','Microsoft YaHei',sans-serif";
+      x.fillText("— " + (sheetIdx+1) + " / " + totalSheets + " —", SHEET_W/2, SHEET_H - 58);
+    }
+    return c;
+  }
+  function sheetGroups(){
+    var groups = [];
+    for(var i = 0; i < pages.length; i += settings.per)
+      groups.push(pages.slice(i, i + settings.per));
+    return groups;
+  }
+
+  /* ---------- render UI ---------- */
+  function render(){
+    var box = $("pages"); box.innerHTML = "";
+    $("emptyPages").style.display = pages.length ? "none" : "";
+    $("pageCount").textContent = pages.length ? ("共 " + pages.length + " 页") : "";
+    $("barCount").textContent = pages.length ? ("共 " + pages.length + " 页题目") : "未添加照片";
+    $("btnPdf").disabled = !pages.length;
+
+    pages.forEach(function(p, idx){
+      var card = document.createElement("div"); card.className = "page";
+      var img = document.createElement("img");
+      img.className = "thumb"; img.alt = "第 " + (idx+1) + " 页处理结果";
+      img.src = p.out.toDataURL("image/jpeg", 0.82);
+      card.appendChild(img);
+      var meta = document.createElement("div"); meta.className = "meta";
+      var label = document.createElement("span"); label.className = "idx";
+      label.textContent = (idx+1) + ". " + p.name; label.title = p.name;
+      meta.appendChild(label);
+      meta.appendChild(mkBtn("擦除", function(){ openEditor(idx); }));
+      meta.appendChild(mkBtn("旋转", function(){ rotatePage(idx); }));
+      meta.appendChild(mkBtn("↑", function(){ movePage(idx, -1); }));
+      meta.appendChild(mkBtn("↓", function(){ movePage(idx, 1); }));
+      var del = mkBtn("删除", function(){
+        pages.splice(idx, 1); render(); toast("已删除这一页");
+      });
+      del.className = "del";
+      meta.appendChild(del);
+      card.appendChild(meta);
+      box.appendChild(card);
+    });
+
+    var preview = $("previewCard"), sheets = $("sheets");
+    sheets.innerHTML = "";
+    if(pages.length){
+      preview.hidden = false;
+      var groups = sheetGroups();
+      groups.forEach(function(g, i){
+        var div = document.createElement("div"); div.className = "sheet";
+        var img = document.createElement("img");
+        img.alt = "A4 预览第 " + (i+1) + " 页";
+        img.src = renderSheet(g, i, groups.length).toDataURL("image/jpeg", 0.8);
+        div.appendChild(img); sheets.appendChild(div);
+      });
+    } else {
+      preview.hidden = true;
+    }
+  }
+  function mkBtn(text, fn){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = text;
+    b.addEventListener("click", fn); return b;
+  }
+  function movePage(idx, dir){
+    var j = idx + dir;
+    if(j < 0 || j >= pages.length) return;
+    var t = pages[idx]; pages[idx] = pages[j]; pages[j] = t;
+    render();
+  }
+  function rotateCanvas(src){
+    var c = document.createElement("canvas");
+    c.width = src.height; c.height = src.width;
+    var x = c.getContext("2d");
+    x.translate(c.width/2, c.height/2); x.rotate(Math.PI/2);
+    x.drawImage(src, -src.width/2, -src.height/2);
+    return c;
+  }
+  function rotatePage(idx){
+    var p = pages[idx];
+    p.base = rotateCanvas(p.base);
+    p.erase = rotateCanvas(p.erase);
+    processPage(p); render();
+  }
+  function reprocessAll(){
+    pages.forEach(processPage); render();
+  }
+
+  /* ---------- eraser editor ---------- */
+  var editIdx = -1, undoStack = [], drawing = false, lastPt = null;
+  function openEditor(idx){
+    editIdx = idx; undoStack = [];
+    var p = pages[idx];
+    $("editorTitle").textContent = "擦除残留笔迹 · 第 " + (idx+1) + " 页";
+    var cv = $("editorCanvas");
+    cv.width = p.out.width; cv.height = p.out.height;
+    cv.getContext("2d").drawImage(p.out, 0, 0);
+    $("editor").classList.add("open");
+  }
+  function closeEditor(){
+    $("editor").classList.remove("open");
+    editIdx = -1; render();
+  }
+  function editorPoint(e){
+    var cv = $("editorCanvas"), r = cv.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * cv.width / r.width,
+      y: (e.clientY - r.top) * cv.height / r.height
+    };
+  }
+  function eraseStroke(a, b){
+    var p = pages[editIdx];
+    var size = Number($("brush").value) * (p.out.width / $("editorCanvas").getBoundingClientRect().width);
+    [p.erase.getContext("2d"), $("editorCanvas").getContext("2d")].forEach(function(x){
+      x.strokeStyle = "#ffffff"; x.fillStyle = "#ffffff";
+      x.lineWidth = size; x.lineCap = "round"; x.lineJoin = "round";
+      x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+    });
+  }
+  function snapshotErase(){
+    var p = pages[editIdx];
+    var c = document.createElement("canvas");
+    c.width = p.erase.width; c.height = p.erase.height;
+    c.getContext("2d").drawImage(p.erase, 0, 0);
+    undoStack.push(c);
+    if(undoStack.length > 20) undoStack.shift();
+  }
+  function refreshEditor(){
+    var p = pages[editIdx];
+    processPage(p);
+    var cv = $("editorCanvas");
+    cv.getContext("2d").drawImage(p.out, 0, 0);
+  }
+  var ec = $("editorCanvas");
+  ec.addEventListener("pointerdown", function(e){
+    if(editIdx < 0) return;
+    e.preventDefault(); ec.setPointerCapture(e.pointerId);
+    snapshotErase(); drawing = true; lastPt = editorPoint(e);
+    eraseStroke(lastPt, lastPt);
+  });
+  ec.addEventListener("pointermove", function(e){
+    if(!drawing) return;
+    var pt = editorPoint(e);
+    eraseStroke(lastPt, pt); lastPt = pt;
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    ec.addEventListener(ev, function(){
+      if(drawing){ drawing = false; processPage(pages[editIdx]); }
+    });
+  });
+  $("btnUndo").addEventListener("click", function(){
+    if(editIdx < 0 || !undoStack.length){ toast("没有可撤销的擦除"); return; }
+    pages[editIdx].erase = undoStack.pop();
+    refreshEditor();
+  });
+  $("btnClearErase").addEventListener("click", function(){
+    if(editIdx < 0) return;
+    snapshotErase();
+    var p = pages[editIdx];
+    p.erase = makeEraseCanvas(p.base.width, p.base.height);
+    refreshEditor();
+  });
+  $("btnEditorDone").addEventListener("click", closeEditor);
+  $("editor").addEventListener("click", function(e){
+    if(e.target === this) closeEditor();
+  });
+
+  /* ---------- PDF export (hand-built, no library needed) ---------- */
+  function buildPdf(sheetCanvases){
+    var objects = []; // 1-based; objects[n] = binary string body
+    function addObj(body){ objects.push(body); return objects.length; }
+    var catalogId = addObj("");           // 1 placeholder
+    var pagesId = addObj("");             // 2 placeholder
+    var pageIds = [];
+    sheetCanvases.forEach(function(cv){
+      var jpegB64 = cv.toDataURL("image/jpeg", 0.88).split(",")[1];
+      var jpeg = atob(jpegB64);
+      var imgId = addObj(
+        "<< /Type /XObject /Subtype /Image /Width " + cv.width +
+        " /Height " + cv.height +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+        jpeg.length + " >>\nstream\n" + jpeg + "\nendstream"
+      );
+      var content = "q 595.28 0 0 841.89 0 0 cm /Im" + imgId + " Do Q";
+      var contentId = addObj("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+      var pageId = addObj(
+        "<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 595.28 841.89] " +
+        "/Resources << /XObject << /Im" + imgId + " " + imgId + " 0 R >> >> " +
+        "/Contents " + contentId + " 0 R >>"
+      );
+      pageIds.push(pageId);
+    });
+    objects[catalogId-1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+    objects[pagesId-1] = "<< /Type /Pages /Count " + pageIds.length + " /Kids [" +
+      pageIds.map(function(id){ return id + " 0 R"; }).join(" ") + "] >>";
+
+    var out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+    var offsets = [0];
+    objects.forEach(function(body, i){
+      offsets.push(out.length);
+      out += (i+1) + " 0 obj\n" + body + "\nendobj\n";
+    });
+    var xrefPos = out.length;
+    out += "xref\n0 " + (objects.length+1) + "\n";
+    out += "0000000000 65535 f \n";
+    for(var i = 1; i <= objects.length; i++){
+      var s = String(offsets[i]);
+      while(s.length < 10) s = "0" + s;
+      out += s + " 00000 n \n";
+    }
+    out += "trailer\n<< /Size " + (objects.length+1) + " /Root " + catalogId + " 0 R >>\n" +
+           "startxref\n" + xrefPos + "\n%%EOF";
+    var bytes = new Uint8Array(out.length);
+    for(var j = 0; j < out.length; j++) bytes[j] = out.charCodeAt(j) & 0xff;
+    return new Blob([bytes], { type:"application/pdf" });
+  }
+
+  function download(blob, filename){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  $("btnPdf").addEventListener("click", function(){
+    if(!pages.length) return;
+    toast("正在生成 PDF…");
+    setTimeout(function(){
+      try{
+        var groups = sheetGroups();
+        var sheets = groups.map(function(g, i){ return renderSheet(g, i, groups.length); });
+        var title = ($("docTitle").value || "空白题目练习").trim() || "空白题目练习";
+        download(buildPdf(sheets), title.replace(/[\\/:*?"<>|]/g, "") + ".pdf");
+        toast("PDF 已生成，请在下载里查看");
+      }catch(err){
+        toast("PDF 生成失败：" + err.message);
+      }
+    }, 30);
+  });
+
+  /* ---------- standalone single-file download ---------- */
+  $("btnStandalone").addEventListener("click", function(){
+    var clone = document.documentElement.cloneNode(true);
+    // strip runtime state so the copy opens clean
+    ["pages","sheets"].forEach(function(id){
+      var el = clone.querySelector("#" + id); if(el) el.innerHTML = "";
+    });
+    var empty = clone.querySelector("#emptyPages");
+    if(empty) empty.style.display = "";
+    var pc = clone.querySelector("#previewCard");
+    if(pc) pc.setAttribute("hidden", "");
+    var cnt = clone.querySelector("#pageCount"); if(cnt) cnt.textContent = "";
+    var bar = clone.querySelector("#barCount"); if(bar) bar.textContent = "未添加照片";
+    var pdf = clone.querySelector("#btnPdf"); if(pdf) pdf.setAttribute("disabled", "");
+    var ed = clone.querySelector("#editor"); if(ed) ed.classList.remove("open");
+    var html = "<!doctype html>\n" + clone.outerHTML;
+    download(new Blob([html], { type:"text/html;charset=utf-8" }), "题目去笔记工具.html");
+    toast("已下载独立版文件，发给别人双击即可打开");
+  });
+
+  /* ---------- wiring ---------- */
+  var fileInput = $("fileInput");
+  function pick(){ fileInput.click(); }
+  $("btnPick").addEventListener("click", pick);
+  $("btnAddMore").addEventListener("click", pick);
+  fileInput.addEventListener("change", function(){
+    handleFiles(fileInput.files); fileInput.value = "";
+  });
+  $("btnSample").addEventListener("click", makeSample);
+
+  var drop = $("drop");
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function(e){ handleFiles(e.dataTransfer.files); });
+
+  function seg(id, fn){
+    var box = $(id);
+    box.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if(!btn) return;
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      fn(btn.getAttribute("data-v"));
+    });
+  }
+  seg("segMode", function(v){ settings.mode = v; reprocessAll(); });
+  seg("segPer", function(v){ settings.per = Number(v); render(); });
+  seg("segPageNo", function(v){ settings.pageNo = v === "1"; render(); });
+
+  var debounce = null;
+  function slider(id, labelId, key){
+    $(id).addEventListener("input", function(){
+      settings[key] = Number(this.value);
+      $(labelId).textContent = this.value;
+      clearTimeout(debounce);
+      debounce = setTimeout(reprocessAll, 180);
+    });
+  }
+  slider("strength", "strengthVal", "strength");
+  slider("contrast", "contrastVal", "contrast");
+  $("docTitle").addEventListener("input", function(){
+    clearTimeout(debounce); debounce = setTimeout(render, 300);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
